@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anaemia Multimodal Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h1 class="mb-0">🩸 Anaemia Prediction System</h1>
+                        <p class="mb-0">Multimodal AI-Powered Diagnosis</p>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" enctype="multipart/form-data">
+                            <!-- Clinical Data Section -->
+                            <div class="mb-4">
+                                <h3 class="text-primary mb-3">🏥 Clinical Data</h3>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="age" class="form-label">Age</label>
+                                        <input type="number" class="form-control" id="age" name="age" placeholder="Age: 20-60" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="gender" class="form-label">Gender</label>
+                                        <select class="form-select" id="gender" name="gender" required>
+                                            <option value="">Select Gender</option>
+                                            <option value="0">Female</option>
+                                            <option value="1">Male</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="hb" class="form-label">Hemoglobin (Hb) g/dL</label>
+                                        <input type="number" step="0.1" class="form-control" id="hb" name="hb" placeholder="Hb: 10-17" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="mch" class="form-label">MCH (pg)</label>
+                                        <input type="number" step="0.1" class="form-control" id="mch" name="mch" placeholder="MCH: 25-33" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="mchc" class="form-label">MCHC (g/dL)</label>
+                                        <input type="number" step="0.1" class="form-control" id="mchc" name="mchc" placeholder="MCHC: 30-37" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="mcv" class="form-label">MCV (fL)</label>
+                                        <input type="number" step="0.1" class="form-control" id="mcv" name="mcv" placeholder="MCV: 75-105" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Genetic Data Section -->
+                            <div class="mb-4">
+                                <h3 class="text-primary mb-3">🧬 Genetic Data</h3>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label for="thal" class="form-label">Thalassemia</label>
+                                        <select class="form-select" id="thal" name="thal" required>
+                                            <option value="">Select</option>
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="sickle" class="form-label">Sickle Cell</label>
+                                        <select class="form-select" id="sickle" name="sickle" required>
+                                            <option value="">Select</option>
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="g6pd" class="form-label">G6PD Deficiency</label>
+                                        <select class="form-select" id="g6pd" name="g6pd" required>
+                                            <option value="">Select</option>
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Image Upload Section -->
+                            <div class="mb-4">
+                                <h3 class="text-primary mb-3">🖼️ Image Upload</h3>
+                                <div class="mb-3">
+                                    <label for="image" class="form-label">Upload Blood Smear Image</label>
+                                    <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                                    <div class="form-text">Optional: Upload a blood smear image for enhanced analysis</div>
+                                </div>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg px-5">🔍 Predict Anaemia</button>
+                            </div>
+                        </form>
+
+
+
+                        <!-- Results Section -->
+                        <!-- Model Metrics -->
+                        <div class="mt-4">
+                            <h4 class="text-primary">📈 Model Performance Metrics</h4>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Accuracy</h5>
+                                            <p class="card-text display-4">{{ "%.2f"|format(metrics.accuracy * 100) }}%</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Precision</h5>
+                                            <p class="card-text display-4">{{ "%.2f"|format(metrics.precision * 100) }}%</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Recall</h5>
+                                            <p class="card-text display-4">{{ "%.2f"|format(metrics.recall * 100) }}%</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card text-center">
+                                        <div class="card-body">
+                                            <h5 class="card-title">F1 Score</h5>
+                                            <p class="card-text display-4">{{ "%.2f"|format(metrics.f1 * 100) }}%</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if prediction is not none %}
+                            <div class="mt-5">
+                                <hr>
+                                <h3 class="text-success mb-3">📊 Prediction Result</h3>
+                                <div class="alert alert-info">
+                                    <h5 class="alert-heading">Diagnosis:
+                                        {% if prediction == 1 %}
+                                            <span class="badge bg-danger">Anaemic</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Non-Anaemic</span>
+                                        {% endif %}
+                                    </h5>
+                                    <p class="mb-2"><strong>Confidence:</strong></p>
+                                    <div class="progress mb-2">
+                                        <div class="progress-bar bg-success" style="width: {{ (probability[0][0] * 100)|round }}%">
+                                            Non-Anaemic: {{ (probability[0][0] * 100)|round }}%
+                                        </div>
+                                        <div class="progress-bar bg-danger" style="width: {{ (probability[0][1] * 100)|round }}%">
+                                            Anaemic: {{ (probability[0][1] * 100)|round }}%
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">Probabilities: {{ probability }}</small>
+                                </div>
+
+                                <!-- SHAP Explanations -->
+                                {% if shap_explanation %}
+                                    <div class="mt-4">
+                                        <h4 class="text-primary">🔍 SHAP Feature Importance</h4>
+                                        <p class="text-muted">Explanation of how each input feature contributed to the prediction:</p>
+                                        <pre class="bg-light p-3">{{ shap_explanation }}</pre>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input[name="age"], input[name="hb"], input[name="mch"], input[name="mchc"], input[name="mcv"], select[name="gender"], select[name="thal"], select[name="sickle"], select[name="g6pd"]');
+            const metricsCards = document.querySelectorAll('.card-text.display-4');
+            const predictionSection = document.querySelector('.mt-5');
+            const diagnosisBadge = document.querySelector('.alert-heading .badge');
+            const progressBars = document.querySelectorAll('.progress-bar');
+            const probabilitiesText = document.querySelector('.text-muted');
+
+            function updateMetrics() {
+                const data = {
+                    age: document.getElementById('age').value || 0,
+                    gender: document.getElementById('gender').value || 0,
+                    hb: document.getElementById('hb').value || 0,
+                    mch: document.getElementById('mch').value || 0,
+                    mchc: document.getElementById('mchc').value || 0,
+                    mcv: document.getElementById('mcv').value || 0,
+                    thal: document.getElementById('thal').value || 0,
+                    sickle: document.getElementById('sickle').value || 0,
+                    g6pd: document.getElementById('g6pd').value || 0
+                };
+
+                fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.error) {
+                        console.error('Prediction error:', result.error);
+                        return;
+                    }
+
+                    // Update metrics
+                    metricsCards[0].textContent = (result.metrics.accuracy * 100).toFixed(2) + '%';
+                    metricsCards[1].textContent = (result.metrics.precision * 100).toFixed(2) + '%';
+                    metricsCards[2].textContent = (result.metrics.recall * 100).toFixed(2) + '%';
+                    metricsCards[3].textContent = (result.metrics.f1 * 100).toFixed(2) + '%';
+
+                    // Update prediction
+                    if (predictionSection) {
+                        predictionSection.style.display = 'block';
+                        if (diagnosisBadge) {
+                            diagnosisBadge.className = result.prediction === 1 ? 'badge bg-danger' : 'badge bg-success';
+                            diagnosisBadge.textContent = result.prediction === 1 ? 'Anaemic' : 'Non-Anaemic';
+                        }
+                        if (progressBars.length >= 2) {
+                            progressBars[0].style.width = (result.probability[0][0] * 100).toFixed(0) + '%';
+                            progressBars[0].textContent = 'Non-Anaemic: ' + (result.probability[0][0] * 100).toFixed(0) + '%';
+                            progressBars[1].style.width = (result.probability[0][1] * 100).toFixed(0) + '%';
+                            progressBars[1].textContent = 'Anaemic: ' + (result.probability[0][1] * 100).toFixed(0) + '%';
+                        }
+                        if (probabilitiesText) {
+                            probabilitiesText.textContent = 'Probabilities: ' + JSON.stringify(result.probability);
+                        }
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+            }
+
+            inputs.forEach(input => {
+                input.addEventListener('input', updateMetrics);
+                input.addEventListener('change', updateMetrics);
+            });
+        });
+    </script>
+</body>
+</html>
